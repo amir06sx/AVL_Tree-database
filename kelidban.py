@@ -8,7 +8,7 @@ class Node:
 
 class Stack:
     def __init__(self):
-        pass
+        self.top = None
 
     def push(self, item):
         pass
@@ -32,27 +32,58 @@ class AvlTree:
         self.size = 0
 
     def _height(self, node):
-        pass
+        if node == None :
+            return 0
+        return node.height
 
     #AVL self-balance rules
     def _update_height(self, node):
-        pass
+        node.height = 1 + max(self._height(node.left), self._height(node.right))
 
     def _balance_factor(self, node):
         #BF formula , BF = {-1 , 0 , 1}
-        pass
+        if node == None :
+            return 0
+        return self._height(node.left) - self._height(node.right)
 
 
     #AVL rotating methods
     def _rotate_left(self, z):
-        pass
+        y = z.right
+        x = y.left
+
+        y.left = z 
+        z.right = x
+
+        self ._update_height(z)
+        self._update_height(y)
+        return y
+
 
     def _rotate_right(self, z):
-        pass
+        y = z.left
+        x = y.right
+
+        y.right = z
+        z.left = x
+
+        self._update_height(z)
+        self._update_height(y)
+        return y
 
     def _rebalance(self, node):
         #LL, RR, LR, RL rotation
-        pass
+        bf = self._balance_factor(node)
+        
+        if bf > 1 :            #left heavy
+            if self._balance_factor(node.left) < 0 :  #LR
+                node.left = self._rotate_left(node.left)
+            return self._rotate_right(node)      #LL (and LR second part)
+
+        if bf < -1 :  #right heavy
+            if self._balance_factor(node.right) > 0 :  #RL
+                node.right = self._rotate_right(node.right)
+            return self._rotate_left(node)   #RR (and RL second part)
 
 
     # main AVL methods
@@ -108,7 +139,7 @@ class AvlTree:
 
 
     def height(self):
-        pass
+        return self._height(self.root)
 
     def print_tree(self):
         pass
