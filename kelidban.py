@@ -4,27 +4,40 @@ class Node:
         self.value = value
         self.left = None
         self.right = None
-        self.height = 1  
+        self.height = 1
+
 
 class Stack:
     def __init__(self):
         self.top = None
+        self.size = 0
 
     def push(self, item):
-        pass
+        new_node = Node(item, None)
+        new_node.left = self.top
+        self.top = new_node
+        self.size += 1
 
     def pop(self):
-        pass
+        if self.is_empty():
+            raise IndexError("Pop from empty stack")
+
+        item = self.top.key
+        self.top = self.top.left
+        self.size -= 1
+        return item
 
     def peek(self):
-        pass
+        if self.is_empty():
+            raise IndexError("Peek from empty stack")
+
+        return self.top.key
 
     def is_empty(self):
-        pass
+        return self.top is None
 
     def __len__(self):
-        pass
-
+        return self.size
 
 class AvlTree:
     def __init__(self):
@@ -53,7 +66,7 @@ class AvlTree:
         y = z.right
         x = y.left
 
-        y.left = z 
+        y.left = z
         z.right = x
 
         self ._update_height(z)
@@ -77,7 +90,7 @@ class AvlTree:
         self._update_height(node)
 
         bf = self._balance_factor(node)
-        
+
         if bf > 1 :            #left heavy
             if self._balance_factor(node.left) < 0 :  #LR
                 node.left = self._rotate_left(node.left)
