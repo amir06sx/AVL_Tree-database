@@ -30,6 +30,7 @@ class AvlTree:
     def __init__(self):
         self.root = None
         self.size = 0
+        self.is_new = False
 
     def _height(self, node):
         if node == None :
@@ -73,6 +74,8 @@ class AvlTree:
 
     def _rebalance(self, node):
         #LL, RR, LR, RL rotation
+        self._update_height(node)
+
         bf = self._balance_factor(node)
         
         if bf > 1 :            #left heavy
@@ -84,23 +87,61 @@ class AvlTree:
             if self._balance_factor(node.right) > 0 :  #RL
                 node.right = self._rotate_right(node.right)
             return self._rotate_left(node)   #RR (and RL second part)
-
+        return node
 
     # main AVL methods
     def insert(self, key, value):
-        pass
+        self.is_new = False
+        self.root = self._insert(self.root,key,value)   # recursive
+        if self.is_new :
+            self.size +=1
+
+    def _insert(self, node , key , value):
+        if node is None :
+            self.is_new = True        # finding the blank spot
+            return Node(key, value)
+        # finding insertion spot (BST rules)
+        elif key < node.key :
+            node.left = self._insert(node.left, key, value)
+
+        elif key > node.key :
+            node.right = self._insert(node.right , key , value)
+
+        else :             #duplicated key
+            node.vlaue = value   # set the new value for that key
+            return node
+
+        return self._rebalance(node)
 
     def delete(self, key):
         pass
 
     def search(self, key):
-        pass
+        node = self.root
+        # same as BST
+        while node :
+            if key < node.key :
+                node = node.left
+            elif key > node.key :
+                node = node.right
+            else :
+                return node.value
+        return None
 
 
 
 
     def exists(self, key):
-        pass
+        node = self.root
+        # same as search just different return
+        while node:
+            if key < node.key:
+                node = node.left
+            elif key > node.key:
+                node = node.right
+            else:
+                return True
+        return False
 
     def min(self):
         pass
