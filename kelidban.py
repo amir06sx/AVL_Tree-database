@@ -187,7 +187,68 @@ class AvlTree:
 
 
     def validate(self):
-        pass
+        if self.root is None:
+            return True
+
+        unbounded = object()
+        # (node, lower bound, upper bound, children already processed)
+        stack = [(self.root, unbounded, unbounded, False)]
+        visited = set()
+        calculated_heights = {}
+
+        while stack:
+            node, lower, upper, children_processed = stack.pop()
+
+            # A node must have the attributes used by this AVL implementation.
+            try:
+                key = node.key
+                left = node.left
+                right = node.right
+            except AttributeError:
+                return False
+
+            node_id = id(node)
+
+            if not children_processed:
+                # A repeated identity indicates a cycle or a shared child;
+                # either means the structure is not a proper tree.
+                if node_id in visited:
+                    return False
+                visited.add(node_id)
+
+                # Strict bounds also reject duplicate keys and catch ordering
+                # violations that are not visible from a node's parent alone.
+                try:
+                    if lower is not unbounded and not lower < key:
+                        return False
+                    if upper is not unbounded and not key < upper:
+                        return False
+                except (TypeError, ValueError):
+                    return False
+
+                stack.append((node, lower, upper, True))
+                if right is not None:
+                    stack.append((right, key, upper, False))
+                if left is not None:
+                    stack.append((left, lower, key, False))
+            else:
+                # Calculate heights from the actual structure rather than
+                # trusting the stored child heights being validated.
+                left_height = calculated_heights.get(id(left), 0)
+                right_height = calculated_heights.get(id(right), 0)
+                expected_height = 1 + max(left_height, right_height)
+
+                try:
+                    if abs(left_height - right_height) > 1:
+                        return False
+                    if node.height != expected_height:
+                        return False
+                except (AttributeError, TypeError, ValueError):
+                    return False
+
+                calculated_heights[node_id] = expected_height
+
+        return True
 
 
 
