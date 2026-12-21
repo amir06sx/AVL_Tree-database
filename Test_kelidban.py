@@ -11,7 +11,6 @@ print(t.root.left.key , t.root.right.key)
 print(t.height() , t.size)
 print(t.search(4))
 
-
 # Testing Stack
 print("Testing Stack:")
 s = Stack()
@@ -23,3 +22,21 @@ print(s.peek())
 print(s.pop())
 print(s.pop())
 print(len(s))
+
+# Testing min
+print("Testing min")
+# Empty tree
+empty_tree = AvlTree()
+print(empty_tree.min())  # None
+
+# Single-node tree
+single_tree = AvlTree()
+single_tree.insert(10, 100)
+print(single_tree.min())  # 10
+
+# Multiple nodes
+tree = AvlTree()
+for k in [50, 20, 70, 10, 30]:
+    tree.insert(k, k*k)
+
+print(tree.min())  # 10

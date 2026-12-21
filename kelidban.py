@@ -157,7 +157,15 @@ class AvlTree:
         return False
 
     def min(self):
-        pass
+        if self.root is None:
+            return None
+
+        current = self.root
+
+        while current.left is not None:
+            current = current.left
+
+        return current.key
 
     def max(self):
         pass
