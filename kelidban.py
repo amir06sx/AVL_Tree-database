@@ -121,7 +121,7 @@ class AvlTree:
             node.right = self._insert(node.right , key , value)
 
         else :             #duplicated key
-            node.vlaue = value   # set the new value for that key
+            node.value = value   # set the new value for that key
             return node
 
         return self._rebalance(node)
