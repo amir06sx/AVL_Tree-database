@@ -38,5 +38,16 @@ print(single_tree.min())  # 10
 tree = AvlTree()
 for k in [50, 20, 70, 10, 30]:
     tree.insert(k, k*k)
+    
+# Testing save / load
+print("Testing save/load")
+t1 = AvlTree()
+for k, v in [("banana", "7"), ("apple", "10"), ("cherry", "3")]:
+    t1.insert(k, v)
+print(t1.save("db.txt"))
+t2 = AvlTree()
+print(t2.load("db.txt"))
+print(t2.search("apple"))
+print(t2.validate())
 
 print(tree.min())  # 10
