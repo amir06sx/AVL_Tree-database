@@ -22,24 +22,18 @@ print(s.pop())
 print(len(s))
 
 # Testing min , max
-print("Testing min: ")
+print("Testing min , max: ")
 empty_tree = AvlTree()
-print(empty_tree.min())
+print(empty_tree.min(), empty_tree.max())
 
 single_tree = AvlTree()
 single_tree.insert(5, 25)
-print(single_tree.min())
+print(single_tree.min(), single_tree.max())
 
 tree = AvlTree()
 for k in [50, 20, 70, 10, 30]:
     tree.insert(k, k*k)
-print(tree.min())
-
-print("Testing max: ")
-t = AvlTree()
-for k in [2, 3, 1, 4, 5]:
-    t.insert(k , k*k)
-print(t.max())
+print(tree.min(), tree.max())
 
 
 # Testing save / load
