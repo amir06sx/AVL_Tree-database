@@ -185,12 +185,38 @@ class AvlTree:
 
 
     # load / save
+    
     def save(self, filename):
-        pass
-
+        temp_name = filename + ".tmp"
+        count = 0
+        stack = Stack()
+        node = self.root
+        with open(temp_name, "w", encoding="utf-8") as f:
+            while node is not None or not stack.is_empty():
+                while node is not None:
+                    stack.push(node)
+                    node = node.left
+                node = stack.pop()
+                f.write(json.dumps([node.key, node.value], ensure_ascii=False) + "\n")
+                count += 1
+                node = node.right
+        os.replace(temp_name, filename)
+        return count
+        
     def load(self, filename):
-        pass
-
+        new_tree = AvlTree()
+        with open(filename, "r", encoding="utf-8") as f:
+            for number, line in enumerate(f, start=1):
+                if not line.strip():
+                    continue
+                try:
+                    key, value = json.loads(line)
+                except (ValueError, TypeError):
+                    raise ValueError(f"invalid data on line {number}")
+                new_tree.insert(key, value)
+        self.root = new_tree.root
+        self.size = new_tree.size
+        return self.size
 
 
 
