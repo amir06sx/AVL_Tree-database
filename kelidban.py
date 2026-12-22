@@ -301,7 +301,40 @@ class AvlTree:
         return self._height(self.root)
 
     def print_tree(self):
-        pass
+       if self.root is None:
+           print("(empty)")
+           return
+       lines, _ = self._draw(self.root)
+       for line in lines:
+           print(line.rstrip())
+
+    def _draw(self, node):
+        # returns (lines, column of this node's key); all lines have equal width
+       label = str(node.key)
+       if node.left is None and node.right is None:
+           return [label], len(label) // 2
+
+       left, left_mid = self._draw(node.left) if node.left else ([], 0)
+       right, right_mid = self._draw(node.right) if node.right else ([], 0)
+       lw = len(left[0]) if left else 0
+       rw = len(right[0]) if right else 0
+       gap = " " * len(label)
+
+       top, branch = label, gap
+       if left:
+           top = " " * (left_mid + 1) + "_" * (lw - left_mid - 1) + top
+           branch = " " * left_mid + "/" + " " * (lw - left_mid - 1) + branch
+       if right:
+           top += "_" * right_mid + " " * (rw - right_mid)
+           branch += " " * right_mid + "\\" + " " * (rw - right_mid - 1)
+
+       lines = [top, branch]
+       for i in range(max(len(left), len(right))):
+           l = left[i] if i < len(left) else " " * lw
+           r = right[i] if i < len(right) else " " * rw
+           lines.append(l + gap + r)
+
+       return lines, lw + len(label) // 2
 
 
 class KeyValueDB:
