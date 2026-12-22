@@ -171,7 +171,15 @@ class AvlTree:
         return current.key
 
     def max(self):
-        pass
+        if self.root is None:
+            return None
+
+        current = self.root
+
+        while current.right is not None:
+            current = current.right
+
+        return current.key
 
     def floor(self, key):
         pass
@@ -188,7 +196,6 @@ class AvlTree:
 
 
     # load / save
-    
     def save(self, filename):
         temp_name = filename + ".tmp"
         count = 0
@@ -205,7 +212,7 @@ class AvlTree:
                 node = node.right
         os.replace(temp_name, filename)
         return count
-        
+
     def load(self, filename):
         new_tree = AvlTree()
         with open(filename, "r", encoding="utf-8") as f:
