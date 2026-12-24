@@ -185,9 +185,21 @@ class AvlTree:
         pass
 
     def ceil(self, key):
-        pass
+        current = self.root
+        candidate = None
 
+        while current is not None:
+            if current.key == key:
+                return current.key
 
+            elif current.key < key:
+                current = current.right
+
+            else:
+                candidate = current
+                current = current.left
+
+        return candidate.key if candidate is not None else None
 
 
     def range(self, a, b):
