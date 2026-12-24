@@ -21,19 +21,19 @@ print(s.pop())
 print(s.pop())
 print(len(s))
 
-# Testing min, max, ceil
-print("Testing min, max, ceil: ")
+# Testing min, max, floor, ceil
+print("Testing min, max, floor, ceil: ")
 empty_tree = AvlTree()
-print(empty_tree.min(), empty_tree.max(), empty_tree.ceil(0))
+print(empty_tree.min(), empty_tree.max(), empty_tree.floor(0), empty_tree.ceil(0))
 
 single_tree = AvlTree()
 single_tree.insert(10, 100)
-print(single_tree.min(), single_tree.max(), single_tree.ceil(5))
+print(single_tree.min(), single_tree.max(), single_tree.floor(15), single_tree.ceil(5))
 
 tree = AvlTree()
 for k in [50, 20, 70, 10, 30]:
     tree.insert(k, k*k)
-print(tree.min(), tree.max(), tree.ceil(25))
+print(tree.min(), tree.max(), tree.floor(100), tree.ceil(25))
 
 
 # Testing save / load
