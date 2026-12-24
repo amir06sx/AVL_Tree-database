@@ -182,7 +182,21 @@ class AvlTree:
         return current.key
 
     def floor(self, key):
-        pass
+        current = self.root
+        candidate = None
+
+        while current is not None:
+            if current.key == key:
+                return current.key
+
+            elif current.key > key:
+                current = current.left
+
+            else:
+                candidate = current
+                current = current.right
+
+        return candidate.key if candidate is not None else None
 
     def ceil(self, key):
         current = self.root
