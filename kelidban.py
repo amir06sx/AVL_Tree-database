@@ -366,9 +366,108 @@ class AvlTree:
 class KeyValueDB:
     def __init__(self):
         self.tree = AvlTree()
+        self._commands = {
+            "SET":self.cmd_set ,
+            "GET":self.cmd_get ,
+            "DEL":self.cmd_del ,
+            "EXISTS":self.cmd_exists , 
+            "MIN":self.cmd_min ,
+            "MAX":self.cmd_max ,
+            "FLOOR":self.cmd_floor ,
+            "CEIL":self.cmd_ceil ,
+            "RANGE":self.cmd_range ,
+            "SAVE":self.cmd_save ,
+            "LOAD":self.cmd_load ,
+            "VALIDATE":self.cmd_validate ,
+            "STATS":self.cmd_stats 
+        }
 
     def execute(self, line):
-        pass
+        parts = line.split(maxsplit=2)
+        if not parts :
+            return None
+        cmd = parts[0].upper()
+        args = parts[1:]
+        call_method = self._commands.get(cmd)
+        if call_method is None :
+            return f"unkown command {parts[0]}"
+        try :
+            return call_method(args)
+        except (OSError,ValueError) as err :
+            return f"error:{err}"
+
+    def cmd_set(self,args):
+        if len(args) != 2 :
+            return f"usage: SET key value"
+        self.tree.insert(args[0],args[1])
+        return "OK"
+
+    def cmd_get(self,args):
+        if len(args) != 1 :
+            return f"usage: GET key"
+        value = self.tree.search(args[0])
+        if value != None :
+            return value
+        else :
+            return "not founded"
+    
+    def cmd_del(self,args):
+        if len(args) != 1 :
+            return f"usage: DEL key"
+        if self.tree.delete(args[0]):
+            return "OK"
+        else :
+            return "not found"
+
+
+    def cmd_exists(self,args):
+        if len(args) != 1 :
+            return f"usage: EXISTS key"
+        return self.tree.exists(args[0])
+
+    def cmd_min(self,args):
+        k = self.tree.min()
+        return k if k is not None else "empty"
+
+    def cmd_max(self,args):
+        k = self.tree.max()
+        return k if k is not None else "empty"
+
+    def cmd_floor(self,args):
+        if len(args) != 1:
+            return "usage: FLOOR key"
+        k = self.tree.floor(args[0])
+        return k if k is not None else "not found"
+
+
+    def cmd_ceil(self,args):
+        if len(args) != 1:
+            return "usage: CEIL key"
+        k = self.tree.ceil(args[0])
+        return k if k is not None else "not found"
+
+
+    def cmd_range(self,args):
+            pass
+
+    def cmd_save(self,args):
+        if len(args) != 1:
+            return "usage: SAVE filename"
+        return f"{self.tree.save(args[0])} keys written"
+
+    def cmd_load(self,args):
+        if len(args) != 1:
+            return "usage: LOAD filename"
+        return f"{self.tree.load(args[0])} keys loaded"
+
+    def cmd_validate(self,args):
+        if self.tree.validate() :
+            return "OK (order, balance, heights)"
+        else :
+            return "invalid"
+
+    def cmd_stats(self,args):
+            return f"keys = {self.tree.size} height = {self.tree.height()}"
 
 def main():
     db = KeyValueDB()
