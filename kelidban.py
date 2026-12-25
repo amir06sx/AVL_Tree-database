@@ -468,7 +468,7 @@ class KeyValueDB:
             return "invalid"
 
     def cmd_stats(self,args):
-            return f"n = {self.tree.size} height = {self.tree.height()}"
+            return f"n ={self.tree.size} height ={self.tree.height()}"
 
     def cmd_print(self,args):
         self.tree.print_tree()
@@ -476,7 +476,10 @@ class KeyValueDB:
 def main():
     db = KeyValueDB()
     while True:
-        line = input("kv> ").strip()
+        try:
+            line = input("kv> ").strip()
+        except EOFError:
+            break
 
         if line.lower() in ("exit", "quit"):
             break
