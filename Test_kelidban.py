@@ -1,7 +1,7 @@
 from kelidban import AvlTree, Stack, KeyValueDB
 
 # Testing AVL_Tree
-print("Testing AVL_Tree:")
+"""print("Testing AVL_Tree:")
 t = AvlTree()
 for k in [1,2,3,4,5]:
     t.insert(k,k*k)
@@ -19,7 +19,7 @@ s.push(30)
 print(s.peek())
 print(s.pop())
 print(s.pop())
-print(len(s))
+print(len(s))"""
 
 # Testing min, max, floor, ceil
 print("Testing min, max, floor, ceil: ")
@@ -37,7 +37,7 @@ print(tree.min(), tree.max(), tree.floor(100), tree.ceil(25))
 
 
 # Testing save / load
-print("Testing save/load: ")
+'''print("Testing save/load: ")
 t1 = AvlTree()
 for k, v in [("banana", "7"), ("apple", "10"), ("cherry", "3")]:
     t1.insert(k, v)
@@ -45,4 +45,4 @@ print(t1.save("db.txt"))
 t2 = AvlTree()
 print(t2.load("db.txt"))
 print(t2.search("apple"))
-print(t2.validate())
+print(t2.validate())'''

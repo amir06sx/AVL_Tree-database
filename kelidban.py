@@ -379,7 +379,8 @@ class KeyValueDB:
             "SAVE":self.cmd_save ,
             "LOAD":self.cmd_load ,
             "VALIDATE":self.cmd_validate ,
-            "STATS":self.cmd_stats 
+            "STATS":self.cmd_stats ,
+            "PRINT":self.cmd_print
         }
 
     def execute(self, line):
@@ -467,7 +468,10 @@ class KeyValueDB:
             return "invalid"
 
     def cmd_stats(self,args):
-            return f"keys = {self.tree.size} height = {self.tree.height()}"
+            return f"n = {self.tree.size} height = {self.tree.height()}"
+
+    def cmd_print(self,args):
+        self.tree.print_tree()
 
 def main():
     db = KeyValueDB()
