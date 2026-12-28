@@ -1,5 +1,7 @@
+
 import json
 import os
+
 
 class Node:
     def __init__(self, key, value):
@@ -8,6 +10,7 @@ class Node:
         self.left = None
         self.right = None
         self.height = 1
+        self.size = 1
 
 
 class Stack:
@@ -42,6 +45,7 @@ class Stack:
     def __len__(self):
         return self.size
 
+
 class AvlTree:
     def __init__(self):
         self.root = None
@@ -49,22 +53,38 @@ class AvlTree:
         self.is_new = False
 
     def _height(self, node):
-        if node == None :
+        if node is None:
             return 0
         return node.height
 
-    #AVL self-balance rules
+    def _size(self, node):
+        if node is None:
+            return 0
+        return node.size
+
+    # Update both height and subtree size
     def _update_height(self, node):
-        node.height = 1 + max(self._height(node.left), self._height(node.right))
+        if node is None:
+            return
+
+        node.height = 1 + max(
+            self._height(node.left),
+            self._height(node.right)
+        )
+
+        node.size = (
+            1
+            + self._size(node.left)
+            + self._size(node.right)
+        )
 
     def _balance_factor(self, node):
-        #BF formula , BF = {-1 , 0 , 1}
-        if node == None :
+        if node is None:
             return 0
+
         return self._height(node.left) - self._height(node.right)
 
-
-    #AVL rotating methods
+    # AVL rotations
     def _rotate_left(self, z):
         y = z.right
         x = y.left
@@ -72,10 +92,10 @@ class AvlTree:
         y.left = z
         z.right = x
 
-        self ._update_height(z)
+        self._update_height(z)
         self._update_height(y)
-        return y
 
+        return y
 
     def _rotate_right(self, z):
         y = z.left
@@ -86,79 +106,154 @@ class AvlTree:
 
         self._update_height(z)
         self._update_height(y)
+
         return y
 
     def _rebalance(self, node):
-        #LL, RR, LR, RL rotation
+        if node is None:
+            return None
+
         self._update_height(node)
 
         bf = self._balance_factor(node)
 
-        if bf > 1 :            #left heavy
-            if self._balance_factor(node.left) < 0 :  #LR
+        if bf > 1:
+            if self._balance_factor(node.left) < 0:
                 node.left = self._rotate_left(node.left)
-            return self._rotate_right(node)      #LL (and LR second part)
 
-        if bf < -1 :  #right heavy
-            if self._balance_factor(node.right) > 0 :  #RL
+            return self._rotate_right(node)
+
+        if bf < -1:
+            if self._balance_factor(node.right) > 0:
                 node.right = self._rotate_right(node.right)
-            return self._rotate_left(node)   #RR (and RL second part)
+
+            return self._rotate_left(node)
+
         return node
 
-    # main AVL methods
+    # Insert
     def insert(self, key, value):
         self.is_new = False
-        self.root = self._insert(self.root,key,value)   # recursive
-        if self.is_new :
-            self.size +=1
+        self.root = self._insert(self.root, key, value)
 
-    def _insert(self, node , key , value):
-        if node is None :
-            self.is_new = True        # finding the blank spot
+        if self.is_new:
+            self.size += 1
+
+    def _insert(self, node, key, value):
+        if node is None:
+            self.is_new = True
             return Node(key, value)
-        # finding insertion spot (BST rules)
-        elif key < node.key :
+
+        if key < node.key:
             node.left = self._insert(node.left, key, value)
 
-        elif key > node.key :
-            node.right = self._insert(node.right , key , value)
+        elif key > node.key:
+            node.right = self._insert(node.right, key, value)
 
-        else :             #duplicated key
-            node.value = value   # set the new value for that key
+        else:
+            node.value = value
             return node
 
         return self._rebalance(node)
 
+    # Delete
     def delete(self, key):
-        pass
+        self.is_new = False
+        self.root = self._delete(self.root, key)
 
+        if self.is_new:
+            self.size -= 1
+            return True
+
+        return False
+
+    def _delete(self, node, key):
+        if node is None:
+            return None
+
+        if key < node.key:
+            node.left = self._delete(node.left, key)
+
+        elif key > node.key:
+            node.right = self._delete(node.right, key)
+
+        else:
+            self.is_new = True
+
+            if node.left is None:
+                return node.right
+
+            if node.right is None:
+                return node.left
+
+            # Find the smallest node in the right subtree
+            successor = node.right
+
+            while successor.left is not None:
+                successor = successor.left
+
+            node.key = successor.key
+            node.value = successor.value
+
+            # Remove the successor without changing tree.size again
+            node.right = self._delete_successor(
+                node.right,
+                successor.key
+            )
+
+        return self._rebalance(node)
+
+    def _delete_successor(self, node, key):
+        if node is None:
+            return None
+
+        if key < node.key:
+            node.left = self._delete_successor(node.left, key)
+
+        elif key > node.key:
+            node.right = self._delete_successor(node.right, key)
+
+        else:
+            if node.left is None:
+                return node.right
+
+            if node.right is None:
+                return node.left
+
+        return self._rebalance(node)
+
+    # Search
     def search(self, key):
         node = self.root
-        # same as BST
-        while node :
-            if key < node.key :
-                node = node.left
-            elif key > node.key :
-                node = node.right
-            else :
-                return node.value
-        return None
 
-
-
-
-    def exists(self, key):
-        node = self.root
-        # same as search just different return
         while node:
             if key < node.key:
                 node = node.left
+
             elif key > node.key:
                 node = node.right
+
+            else:
+                return node.value
+
+        return None
+
+    def exists(self, key):
+        node = self.root
+
+        while node:
+            if key < node.key:
+                node = node.left
+
+            elif key > node.key:
+                node = node.right
+
             else:
                 return True
+
         return False
 
+    # Minimum and maximum
     def min(self):
         if self.root is None:
             return None
@@ -181,6 +276,7 @@ class AvlTree:
 
         return current.key
 
+    # Floor
     def floor(self, key):
         current = self.root
         candidate = None
@@ -198,6 +294,7 @@ class AvlTree:
 
         return candidate.key if candidate is not None else None
 
+    # Ceil
     def ceil(self, key):
         current = self.root
         candidate = None
@@ -215,61 +312,138 @@ class AvlTree:
 
         return candidate.key if candidate is not None else None
 
+    # RANK: number of keys strictly smaller than key
+    def rank(self, key):
+        result = 0
+        current = self.root
 
+        while current is not None:
+            if key <= current.key:
+                current = current.left
+
+            else:
+                result += self._size(current.left) + 1
+                current = current.right
+
+        return result
+
+    # SELECT: return the k-th smallest key (1-based)
+    def select(self, k):
+        if not isinstance(k, int) or k < 1 or k > self.size:
+            raise ValueError("k is out of range")
+
+        current = self.root
+
+        while current is not None:
+            left_size = self._size(current.left)
+
+            if k == left_size + 1:
+                return current.key
+
+            elif k <= left_size:
+                current = current.left
+
+            else:
+                k -= left_size + 1
+                current = current.right
+
+        return None
+
+    # Range
     def range(self, a, b):
-        pass
+        if a > b:
+            return []
 
+        result = []
+        stack = []
+        current = self.root
 
+        while current is not None or stack:
+            while current is not None:
+                stack.append(current)
+                current = current.left
 
-    # load / save
+            current = stack.pop()
+
+            if a <= current.key <= b:
+                result.append((current.key, current.value))
+
+            if current.key > b:
+                break
+
+            current = current.right
+
+        return result
+
+    # Save
     def save(self, filename):
         temp_name = filename + ".tmp"
         count = 0
         stack = Stack()
         node = self.root
+
         with open(temp_name, "w", encoding="utf-8") as f:
             while node is not None or not stack.is_empty():
                 while node is not None:
                     stack.push(node)
                     node = node.left
+
                 node = stack.pop()
-                f.write(json.dumps([node.key, node.value], ensure_ascii=False) + "\n")
+
+                f.write(
+                    json.dumps(
+                        [node.key, node.value],
+                        ensure_ascii=False
+                    ) + "\n"
+                )
+
                 count += 1
                 node = node.right
+
         os.replace(temp_name, filename)
         return count
 
+    # Load
     def load(self, filename):
         new_tree = AvlTree()
+
         with open(filename, "r", encoding="utf-8") as f:
             for number, line in enumerate(f, start=1):
                 if not line.strip():
                     continue
+
                 try:
                     key, value = json.loads(line)
                 except (ValueError, TypeError):
-                    raise ValueError(f"invalid data on line {number}")
+                    raise ValueError(
+                        f"invalid data on line {number}"
+                    )
+
                 new_tree.insert(key, value)
+
         self.root = new_tree.root
         self.size = new_tree.size
+
         return self.size
 
-
-
+    # Validate AVL structure, ordering, heights and subtree sizes
     def validate(self):
         if self.root is None:
-            return True
+            return self.size == 0
 
         unbounded = object()
-        # (node, lower bound, upper bound, children already processed)
-        stack = [(self.root, unbounded, unbounded, False)]
+
+        stack = [
+            (self.root, unbounded, unbounded, False)
+        ]
+
         visited = set()
         calculated_heights = {}
+        calculated_sizes = {}
 
         while stack:
             node, lower, upper, children_processed = stack.pop()
 
-            # A node must have the attributes used by this AVL implementation.
             try:
                 key = node.key
                 left = node.left
@@ -280,211 +454,332 @@ class AvlTree:
             node_id = id(node)
 
             if not children_processed:
-                # A repeated identity indicates a cycle or a shared child;
-                # either means the structure is not a proper tree.
                 if node_id in visited:
                     return False
+
                 visited.add(node_id)
 
-                # Strict bounds also reject duplicate keys and catch ordering
-                # violations that are not visible from a node's parent alone.
                 try:
                     if lower is not unbounded and not lower < key:
                         return False
+
                     if upper is not unbounded and not key < upper:
                         return False
+
                 except (TypeError, ValueError):
                     return False
 
-                stack.append((node, lower, upper, True))
+                stack.append(
+                    (node, lower, upper, True)
+                )
+
                 if right is not None:
-                    stack.append((right, key, upper, False))
+                    stack.append(
+                        (right, key, upper, False)
+                    )
+
                 if left is not None:
-                    stack.append((left, lower, key, False))
+                    stack.append(
+                        (left, lower, key, False)
+                    )
+
             else:
-                # Calculate heights from the actual structure rather than
-                # trusting the stored child heights being validated.
-                left_height = calculated_heights.get(id(left), 0)
-                right_height = calculated_heights.get(id(right), 0)
-                expected_height = 1 + max(left_height, right_height)
+                left_height = calculated_heights.get(
+                    id(left), 0
+                )
+
+                right_height = calculated_heights.get(
+                    id(right), 0
+                )
+
+                left_size = calculated_sizes.get(
+                    id(left), 0
+                )
+
+                right_size = calculated_sizes.get(
+                    id(right), 0
+                )
+
+                expected_height = 1 + max(
+                    left_height,
+                    right_height
+                )
+
+                expected_size = (
+                    1 + left_size + right_size
+                )
 
                 try:
                     if abs(left_height - right_height) > 1:
                         return False
+
                     if node.height != expected_height:
                         return False
+
+                    if node.size != expected_size:
+                        return False
+
                 except (AttributeError, TypeError, ValueError):
                     return False
 
                 calculated_heights[node_id] = expected_height
+                calculated_sizes[node_id] = expected_size
 
-        return True
+        return calculated_sizes[id(self.root)] == self.size
 
-
-
-
+    # Height
     def height(self):
         return self._height(self.root)
 
+    # Print tree
     def print_tree(self):
-       if self.root is None:
-           print("(empty)")
-           return
-       lines, _ = self._draw(self.root)
-       for line in lines:
-           print(line.rstrip())
+        if self.root is None:
+            print("(empty)")
+            return
+
+        lines, _ = self._draw(self.root)
+
+        for line in lines:
+            print(line.rstrip())
 
     def _draw(self, node):
-        # returns (lines, column of this node's key); all lines have equal width
-       label = str(node.key)
-       if node.left is None and node.right is None:
-           return [label], len(label) // 2
+        label = str(node.key)
 
-       left, left_mid = self._draw(node.left) if node.left else ([], 0)
-       right, right_mid = self._draw(node.right) if node.right else ([], 0)
-       lw = len(left[0]) if left else 0
-       rw = len(right[0]) if right else 0
-       gap = " " * len(label)
+        if node.left is None and node.right is None:
+            return [label], len(label) // 2
 
-       top, branch = label, gap
-       if left:
-           top = " " * (left_mid + 1) + "_" * (lw - left_mid - 1) + top
-           branch = " " * left_mid + "/" + " " * (lw - left_mid - 1) + branch
-       if right:
-           top += "_" * right_mid + " " * (rw - right_mid)
-           branch += " " * right_mid + "\\" + " " * (rw - right_mid - 1)
+        left, left_mid = (
+            self._draw(node.left)
+            if node.left else ([], 0)
+        )
 
-       lines = [top, branch]
-       for i in range(max(len(left), len(right))):
-           l = left[i] if i < len(left) else " " * lw
-           r = right[i] if i < len(right) else " " * rw
-           lines.append(l + gap + r)
+        right, right_mid = (
+            self._draw(node.right)
+            if node.right else ([], 0)
+        )
 
-       return lines, lw + len(label) // 2
+        lw = len(left[0]) if left else 0
+        rw = len(right[0]) if right else 0
+        gap = " " * len(label)
+
+        top = label
+        branch = gap
+
+        if left:
+            top = (
+                " " * (left_mid + 1)
+                + "_" * (lw - left_mid - 1)
+                + top
+            )
+
+            branch = (
+                " " * left_mid
+                + "/"
+                + " " * (lw - left_mid - 1)
+                + branch
+            )
+
+        if right:
+            top += (
+                "_" * right_mid
+                + " " * (rw - right_mid)
+            )
+
+            branch += (
+                " " * right_mid
+                + "\\"
+                + " " * (rw - right_mid - 1)
+            )
+
+        lines = [top, branch]
+
+        for i in range(max(len(left), len(right))):
+            l = left[i] if i < len(left) else " " * lw
+            r = right[i] if i < len(right) else " " * rw
+
+            lines.append(l + gap + r)
+
+        return lines, lw + len(label) // 2
 
 
 class KeyValueDB:
     def __init__(self):
         self.tree = AvlTree()
+
         self._commands = {
-            "SET":self.cmd_set ,
-            "GET":self.cmd_get ,
-            "DEL":self.cmd_del ,
-            "EXISTS":self.cmd_exists , 
-            "MIN":self.cmd_min ,
-            "MAX":self.cmd_max ,
-            "FLOOR":self.cmd_floor ,
-            "CEIL":self.cmd_ceil ,
-            "RANGE":self.cmd_range ,
-            "SAVE":self.cmd_save ,
-            "LOAD":self.cmd_load ,
-            "VALIDATE":self.cmd_validate ,
-            "STATS":self.cmd_stats ,
-            "PRINT":self.cmd_print
+            "SET": self.cmd_set,
+            "GET": self.cmd_get,
+            "DEL": self.cmd_del,
+            "EXISTS": self.cmd_exists,
+            "MIN": self.cmd_min,
+            "MAX": self.cmd_max,
+            "FLOOR": self.cmd_floor,
+            "CEIL": self.cmd_ceil,
+            "RANGE": self.cmd_range,
+            "RANK": self.cmd_rank,
+            "SELECT": self.cmd_select,
+            "SAVE": self.cmd_save,
+            "LOAD": self.cmd_load,
+            "VALIDATE": self.cmd_validate,
+            "STATS": self.cmd_stats,
+            "PRINT": self.cmd_print
         }
 
     def execute(self, line):
         parts = line.split(maxsplit=2)
-        if not parts :
+
+        if not parts:
             return None
+
         cmd = parts[0].upper()
         args = parts[1:]
-        call_method = self._commands.get(cmd)
-        if call_method is None :
-            return f"unkown command {parts[0]}"
-        try :
-            return call_method(args)
-        except (OSError,ValueError) as err :
-            return f"error:{err}"
 
-    def cmd_set(self,args):
-        if len(args) != 2 :
-            return f"usage: SET key value"
-        self.tree.insert(args[0],args[1])
+        call_method = self._commands.get(cmd)
+
+        if call_method is None:
+            return f"unknown command {parts[0]}"
+
+        try:
+            return call_method(args)
+
+        except (OSError, ValueError) as err:
+            return f"error: {err}"
+
+    # SET
+    def cmd_set(self, args):
+        if len(args) != 2:
+            return "usage: SET key value"
+
+        self.tree.insert(args[0], args[1])
         return "OK"
 
-    def cmd_get(self,args):
-        if len(args) != 1 :
-            return f"usage: GET key"
+    # GET
+    def cmd_get(self, args):
+        if len(args) != 1:
+            return "usage: GET key"
+
         value = self.tree.search(args[0])
-        if value != None :
+
+        if value is not None:
             return value
-        else :
-            return "not founded"
-    
-    def cmd_del(self,args):
-        if len(args) != 1 :
-            return f"usage: DEL key"
+
+        return "not found"
+
+    # DELETE
+    def cmd_del(self, args):
+        if len(args) != 1:
+            return "usage: DEL key"
+
         if self.tree.delete(args[0]):
             return "OK"
-        else :
-            return "not found"
 
+        return "not found"
 
-    def cmd_exists(self,args):
-        if len(args) != 1 :
-            return f"usage: EXISTS key"
+    # EXISTS
+    def cmd_exists(self, args):
+        if len(args) != 1:
+            return "usage: EXISTS key"
+
         return self.tree.exists(args[0])
 
-    def cmd_min(self,args):
+    # MIN
+    def cmd_min(self, args):
         k = self.tree.min()
         return k if k is not None else "empty"
 
-    def cmd_max(self,args):
+    # MAX
+    def cmd_max(self, args):
         k = self.tree.max()
         return k if k is not None else "empty"
 
-    def cmd_floor(self,args):
+    # FLOOR
+    def cmd_floor(self, args):
         if len(args) != 1:
             return "usage: FLOOR key"
+
         k = self.tree.floor(args[0])
         return k if k is not None else "not found"
 
-
-    def cmd_ceil(self,args):
+    # CEIL
+    def cmd_ceil(self, args):
         if len(args) != 1:
             return "usage: CEIL key"
+
         k = self.tree.ceil(args[0])
         return k if k is not None else "not found"
 
+    # RANGE
+    def cmd_range(self, args):
+        if len(args) != 2:
+            return "usage: RANGE start end"
 
-    def cmd_range(self,args):
-            pass
+        result = self.tree.range(args[0], args[1])
+        return result
 
-    def cmd_save(self,args):
+    # RANK
+    def cmd_rank(self, args):
+        if len(args) != 1:
+            return "usage: RANK key"
+
+        return self.tree.rank(args[0])
+
+    # SELECT
+    def cmd_select(self, args):
+        if len(args) != 1:
+            return "usage: SELECT k"
+
+        k = int(args[0])
+        return self.tree.select(k)
+
+    # SAVE
+    def cmd_save(self, args):
         if len(args) != 1:
             return "usage: SAVE filename"
+
         return f"{self.tree.save(args[0])} keys written"
 
-    def cmd_load(self,args):
+    # LOAD
+    def cmd_load(self, args):
         if len(args) != 1:
             return "usage: LOAD filename"
+
         return f"{self.tree.load(args[0])} keys loaded"
 
-    def cmd_validate(self,args):
-        if self.tree.validate() :
-            return "OK (order, balance, heights)"
-        else :
-            return "invalid"
+    # VALIDATE
+    def cmd_validate(self, args):
+        if self.tree.validate():
+            return "OK (order, balance, heights, subtree sizes)"
 
-    def cmd_stats(self,args):
-            return f"n ={self.tree.size} height ={self.tree.height()}"
+        return "invalid"
 
-    def cmd_print(self,args):
+    # STATS
+    def cmd_stats(self, args):
+        return (
+            f"n ={self.tree.size} "
+            f"height ={self.tree.height()}"
+        )
+
+    # PRINT
+    def cmd_print(self, args):
         self.tree.print_tree()
+
 
 def main():
     db = KeyValueDB()
+
     while True:
         try:
             line = input("kv> ").strip()
+
         except EOFError:
             break
 
         if line.lower() in ("exit", "quit"):
             break
+
         if line:
             out = db.execute(line)
+
             if out is not None:
                 print(out)
 
