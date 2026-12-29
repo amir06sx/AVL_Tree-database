@@ -118,14 +118,12 @@ The project compares a regular Binary Search Tree with an AVL Tree using `10^5` 
 
 | Input | Data Structure | Height | Execution Time |
 |---|---|---:|---:|
-| Sorted | Regular BST | — | — |
-| Sorted | AVL Tree | — | — |
-| Random | Regular BST | — | — |
-| Random | AVL Tree | — | — |
+| Sorted | Regular BST | 100000 | 506.6155991999549 |
+| Sorted | AVL Tree | 17 | 1.9940646999748424 |
+| Random | Regular BST | 43 | 0.3879779999842867 |
+| Random | AVL Tree | 20 | 2.1254372999537736 |
 
 The benchmark evaluates tree height and execution time to demonstrate the effect of AVL balancing on performance.
-
-*Benchmark results should be filled in using actual measurements.*
 
 ## 🚀 Installation and Usage
 
