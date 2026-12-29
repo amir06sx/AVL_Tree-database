@@ -46,3 +46,14 @@ t2 = AvlTree()
 print(t2.load("db.txt"))
 print(t2.search("apple"))
 print(t2.validate())'''
+
+# Testing range
+
+print("Testing range")
+t = AvlTree()
+for k in [50, 20, 70, 10, 30, 60, 80]:
+    t.insert(k, k)
+
+print(len(t.range(20, 70)))                 
+print(len(t.range(90, 100)))                
+print(sum(v for _, v in t.range(30, 30)))  
