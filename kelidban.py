@@ -351,30 +351,37 @@ class AvlTree:
 
     # Range
     def range(self, a, b):
-        if a > b:
+        if self.root is None or a > b:
             return []
 
         result = []
-        stack = []
+        stack = Stack()
         current = self.root
 
-        while current is not None or stack:
+        while current is not None or not stack.is_empty():
             while current is not None:
-                stack.append(current)
-                current = current.left
+                if current.key < a:
+                    current = current.right
+                else:
+                    stack.push(current)
+                    current = current.left
+
+            if stack.is_empty():
+                break
 
             current = stack.pop()
 
-            if a <= current.key <= b:
-                result.append((current.key, current.value))
-
             if current.key > b:
                 break
+
+            if a <= current.key <= b:
+                result.append((current.key, current.value))
 
             current = current.right
 
         return result
 
+    
     # Save
     def save(self, filename):
         temp_name = filename + ".tmp"
