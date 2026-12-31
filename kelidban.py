@@ -1,4 +1,3 @@
-
 import json
 import os
 
@@ -652,20 +651,29 @@ class KeyValueDB:
         except (OSError, ValueError) as err:
             return f"error: {err}"
 
+
+    def parse_key(self, key):
+        try:
+            return int(key)
+        except ValueError:
+            return key
+
     # SET
     def cmd_set(self, args):
         if len(args) != 2:
             return "usage: SET key value"
-
-        self.tree.insert(args[0], args[1])
+        
+        key = self.parse_key(args[0])
+        self.tree.insert(key , args[1])
         return "OK"
 
     # GET
     def cmd_get(self, args):
         if len(args) != 1:
             return "usage: GET key"
-
-        value = self.tree.search(args[0])
+        
+        key = self.parse_key(args[0])
+        value = self.tree.search(key)
 
         if value is not None:
             return value
@@ -676,8 +684,10 @@ class KeyValueDB:
     def cmd_del(self, args):
         if len(args) != 1:
             return "usage: DEL key"
+        
+        key = self.parse_key(args[0])
 
-        if self.tree.delete(args[0]):
+        if self.tree.delete(key):
             return "OK"
 
         return "not found"
@@ -686,8 +696,9 @@ class KeyValueDB:
     def cmd_exists(self, args):
         if len(args) != 1:
             return "usage: EXISTS key"
-
-        return self.tree.exists(args[0])
+        
+        key = self.parse_key(args[0])
+        return self.tree.exists(key)
 
     # MIN
     def cmd_min(self, args):
@@ -704,38 +715,44 @@ class KeyValueDB:
         if len(args) != 1:
             return "usage: FLOOR key"
 
-        k = self.tree.floor(args[0])
+        key = self.parse_key(args[0])
+        k = self.tree.floor(key)
         return k if k is not None else "not found"
 
     # CEIL
     def cmd_ceil(self, args):
         if len(args) != 1:
             return "usage: CEIL key"
-
-        k = self.tree.ceil(args[0])
+        
+        key = self.parse_key(args[0])
+        k = self.tree.ceil(key)
         return k if k is not None else "not found"
 
     # RANGE
     def cmd_range(self, args):
         if len(args) != 2:
             return "usage: RANGE start end"
+        
+        key1 = self.parse_key(args[0])
+        key2 = self.parse_key(args[1])
 
-        result = self.tree.range(args[0], args[1])
+        result = self.tree.range(key1, key2)
         return result
 
     # RANK
     def cmd_rank(self, args):
         if len(args) != 1:
             return "usage: RANK key"
-
-        return self.tree.rank(args[0])
+        
+        key = self.parse_key(args[0])
+        return self.tree.rank(key)
 
     # SELECT
     def cmd_select(self, args):
         if len(args) != 1:
             return "usage: SELECT k"
 
-        k = int(args[0])
+        k = self.parse_key(args[0])
         return self.tree.select(k)
 
     # SAVE
@@ -755,16 +772,13 @@ class KeyValueDB:
     # VALIDATE
     def cmd_validate(self, args):
         if self.tree.validate():
-            return "OK (order, balance, heights, subtree sizes)"
+            return "OK (order, balance, heights)"
 
         return "invalid"
 
     # STATS
     def cmd_stats(self, args):
-        return (
-            f"n ={self.tree.size} "
-            f"height ={self.tree.height()}"
-        )
+        return f"n ={self.tree.size} height ={self.tree.height()}"
 
     # PRINT
     def cmd_print(self, args):
