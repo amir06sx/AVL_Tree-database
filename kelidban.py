@@ -607,6 +607,47 @@ class AvlTree:
 
         return lines, lw + len(label) // 2
 
+    
+    # Graphviz
+    def to_graphviz(self, show_height=False):
+        lines = [
+            "digraph AVL {",
+            "    graph [ordering=out];",
+            '    node [shape=circle, fontname="Helvetica"];',
+        ]
+        if self.root is not None:
+            counter = [0]
+            self._dot_node(self.root, lines, counter, show_height)
+        lines.append("}")
+        return "\n".join(lines)
+
+    
+    def _dot_node(self, node, lines, counter, show_height):
+        my_id = counter[0]
+        counter[0] += 1
+
+        label = str(node.key).replace("\\", "\\\\").replace('"', '\\"')
+        if show_height:
+            label += f"\\nh={node.height}"
+        lines.append(f'    n{my_id} [label="{label}"];')
+
+        for side, child in (("l", node.left), ("r", node.right)):
+            if child is None:
+                ghost = f"g{my_id}{side}"
+                lines.append(f"    {ghost} [shape=point, style=invis];")
+                lines.append(f"    n{my_id} -> {ghost} [style=invis];")
+            else:
+                child_id = counter[0]
+                lines.append(f"    n{my_id} -> n{child_id};")
+                self._dot_node(child, lines, counter, show_height)
+
+
+    def save_graphviz(self, filename, show_height=False):
+        with open(filename, "w", encoding="utf-8") as f:
+            f.write(self.to_graphviz(show_height))
+
+
+
 
 class KeyValueDB:
     def __init__(self):
@@ -628,7 +669,8 @@ class KeyValueDB:
             "LOAD": self.cmd_load,
             "VALIDATE": self.cmd_validate,
             "STATS": self.cmd_stats,
-            "PRINT": self.cmd_print
+            "PRINT": self.cmd_print,
+            "GRAPHVIZ": self.cmd_graphviz
         }
 
     def execute(self, line):
@@ -783,6 +825,13 @@ class KeyValueDB:
     # PRINT
     def cmd_print(self, args):
         self.tree.print_tree()
+
+    # Graphviz
+    def cmd_graphviz(self, args):
+        if len(args) != 1:
+            return "usage: GRAPHVIZ filename.dot"
+        self.tree.save_graphviz(args[0])
+        return f"written to {args[0]}"
 
 
 def main():
